@@ -166,13 +166,19 @@ void pca9685_servo_update(SharedState* state, SemaphoreHandle_t mutex)
     if (!g_pca_initialized) return;
 
     float servo_local[SERVO_COUNT] = {};
+    bool commands_valid = false;
 
     if (xSemaphoreTake(mutex, portMAX_DELAY) == pdTRUE) {
         for (int i = 0; i < SERVO_COUNT; ++i) {
             servo_local[i] = state->rx.servo_cmd[i];
         }
+        commands_valid = state->commands_valid;
         xSemaphoreGive(mutex);
     }
+
+    // Nothing is driven until the PC sent an accepted frame: after a start the servo
+    // channels stay off (no jump to 90 deg) and the relay stays off (contactor open).
+    if (!commands_valid) return;
 
     for (int i = 0; i < SERVO_COUNT; ++i)
     {

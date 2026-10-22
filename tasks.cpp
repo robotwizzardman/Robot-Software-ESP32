@@ -166,8 +166,10 @@ void spi_slave_task(void* arg)
     {
 #ifndef ENABLE_PCA9685_SERVO
         // Without the PCA there is no relay to switch off first.
-        if (spi_reset_requested())
+        if (spi_reset_requested()) {
+            reset_reason_mark_requested();
             esp_restart();
+        }
 #endif
         //led_state = !led_state;
         //gpio_set_level(GPIO_NUM_2, led_state ? 1 : 0);
@@ -373,8 +375,10 @@ void pca_servo_task(void* arg)
         {
             // RESET from PC: no further servo / relay writes. Restart only after
             // the PCA reset is confirmed (relay off); otherwise latch, stay alive, retry.
-            if (pca9685_shutdown())
+            if (pca9685_shutdown()) {
+                reset_reason_mark_requested();
                 esp_restart();
+            }
             error_latch(ERROR_HARDWARE);
         }
         else if (error_get() != 0)
@@ -468,6 +472,7 @@ TaskHandle_t tasks_get_control_task_handle()
 
 void robot_app_setup()
 {
+    reset_reason_init();
     vTaskDelay(pdMS_TO_TICKS(1000));
     uart_driver_delete(UART_NUM_0);
     gpio_init_basic();

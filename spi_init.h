@@ -6,6 +6,7 @@
 #include "freertos/semphr.h"
 #include "board_config.h"
 #include <cstring>
+#include <stddef.h>
 
 
 #pragma pack(push, 1)
@@ -32,13 +33,17 @@ struct SpiTxFrame
     uint8_t flags_out[FLAGS_COUNT];
     float encoder_pos[ENCODER_COUNT];
     float analog_angle[ANALOG_COUNT];
-    uint8_t padding[48];
+    uint8_t reset_reason;            // byte 40: esp_reset_reason() of this start
+    uint8_t unexpected_reset_reason; // byte 41: last start not caused by RESET from the PC
+    uint8_t padding[46];
 };
 
 #pragma pack(pop)
 
 static_assert(sizeof(SpiRxFrame) == 88, "SpiRxFrame must be 88 bytes");
 static_assert(sizeof(SpiTxFrame) == 88, "SpiTxFrame must be 88 bytes");
+static_assert(offsetof(SpiTxFrame, reset_reason) == 40 && offsetof(SpiTxFrame, padding) == 42,
+              "reset reason bytes must be 40-41");
 
 struct SharedState
 {
@@ -51,8 +56,12 @@ struct SharedState
     float   zero_value[ENCODER_COUNT];
     uint8_t zero_done;   // applied and not requested again since
 
+    // Commands came from an accepted PC frame. False after start: servo channels and relay stay off.
+    bool commands_valid;
+
     SharedState()
     {
+        commands_valid = false;
         std::memset(&rx, 0, sizeof(rx));
         std::memset(&tx, 0, sizeof(tx));
         zero_request = 0;
@@ -72,6 +81,10 @@ constexpr uint8_t REQUEST_SYNC      = 0x10;
 
 // Set once a valid RESET request was received; never cleared until restart.
 bool spi_reset_requested();
+// Reset reason reporting: init once at start; mark right before esp_restart() on RESET from the PC,
+// so that restart is not reported as unexpected.
+void reset_reason_init();
+void reset_reason_mark_requested();
 
 // Latched errors, sent in flags_out[0] (bit 7 always 0). Cleared only by a restart.
 // Any latched error: controller outputs zero, then the PCA is reset (relay off).

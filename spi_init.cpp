@@ -8,6 +8,8 @@
 #include "esp_err.h"
 #include "esp_heap_caps.h"
 #include "esp_timer.h"
+#include "esp_system.h"
+#include "esp_attr.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -27,6 +29,32 @@ static volatile bool g_reset_requested = false;
 bool spi_reset_requested()
 {
     return g_reset_requested;
+}
+
+// Reset reason. RTC_NOINIT memory survives a software restart (not a power loss), so the
+// reason of the last restart that was not a RESET from the PC is kept across our RESETs.
+static constexpr uint32_t RESET_RECORD_VALID     = 0x52535231; // record holds a reason
+static constexpr uint32_t RESET_RECORD_REQUESTED = 0x52535251; // valid + next restart is ours
+RTC_NOINIT_ATTR static uint32_t g_reset_record;
+RTC_NOINIT_ATTR static uint32_t g_unexpected_reason_store;
+static uint8_t g_reset_reason = 0;
+static uint8_t g_unexpected_reason = 0;
+
+void reset_reason_init()
+{
+    const esp_reset_reason_t reason = esp_reset_reason();
+    const bool valid     = g_reset_record == RESET_RECORD_VALID || g_reset_record == RESET_RECORD_REQUESTED;
+    const bool requested = g_reset_record == RESET_RECORD_REQUESTED && reason == ESP_RST_SW;
+    if (!requested)  g_unexpected_reason_store = static_cast<uint32_t>(reason);
+    else if (!valid) g_unexpected_reason_store = 0;
+    g_reset_record      = RESET_RECORD_VALID;
+    g_reset_reason      = static_cast<uint8_t>(reason);
+    g_unexpected_reason = static_cast<uint8_t>(g_unexpected_reason_store);
+}
+
+void reset_reason_mark_requested()
+{
+    g_reset_record = RESET_RECORD_REQUESTED;
 }
 
 static portMUX_TYPE g_error_mux = portMUX_INITIALIZER_UNLOCKED;
@@ -172,7 +200,7 @@ static uint16_t spi_rx_crc(const SpiRxFrame& f)
 }
 
 // ESP -> PC: status pair and index (bytes 0-2), ZERO acknowledgment and warning pair
-// (bytes 5-7), encoders and analog angles (bytes 8-39).
+// (bytes 5-7), encoders, analog angles and reset reasons (bytes 8-41).
 // Excluded: the CRC itself (flags_out[3..4]), padding.
 static uint16_t spi_tx_crc(const SpiTxFrame& f)
 {
@@ -214,6 +242,8 @@ static void spi_fill_tx_from_shared(SharedState* state, SemaphoreHandle_t mutex)
     // Warning pair: transient warnings and their complement (bit 7 always 0).
     local_tx.flags_out[6] = warning_get();
     local_tx.flags_out[7] = local_tx.flags_out[6] ^ 0x7F;
+    local_tx.reset_reason = g_reset_reason;
+    local_tx.unexpected_reset_reason = g_unexpected_reason;
 
     const uint16_t crc = spi_tx_crc(local_tx);
     local_tx.flags_out[3] = static_cast<uint8_t>(crc);
@@ -308,6 +338,7 @@ static void spi_copy_rx_to_shared(SharedState* state, SemaphoreHandle_t mutex, u
         //     state->rx.flags_in[i] = offset_buffer->flags_in[i];
         // }
         memcpy(&state->rx, offset_buffer, sizeof(SpiRxFrame));
+        state->commands_valid = true;   // servos and relay may be driven from now on
 
         if (requests & REQUEST_RESET) {
             g_reset_requested = true;   // executed by the PCA task, between I2C transactions
