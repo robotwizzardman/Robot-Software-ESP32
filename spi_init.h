@@ -77,7 +77,6 @@ constexpr uint8_t REQUEST_PROBE     = 0x01;
 constexpr uint8_t REQUEST_RESET     = 0x02;
 constexpr uint8_t REQUEST_RELAY_OFF = 0x04;
 constexpr uint8_t REQUEST_TLC_OFF   = 0x08;
-constexpr uint8_t REQUEST_SYNC      = 0x10;
 
 // Set once a valid RESET request was received; never cleared until restart.
 bool spi_reset_requested();
