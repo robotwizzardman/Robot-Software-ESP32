@@ -1,0 +1,64 @@
+Copyright (c) 2025-2026 robotwizzardman. Wszelkie prawa zastrzeżone / All rights reserved.
+
+================================================================================
+POLSKI
+================================================================================
+
+1. Prawa autorskie
+   Wszelkie prawa autorskie do kodu i materiałów w tym repozytorium przysługują
+   wyłącznie autorowi. Udostępnienie repozytorium nie przenosi tych praw na
+   nikogo.
+
+2. Zgoda dla Politechniki Śląskiej
+   Politechnika Śląska oraz jej pracownicy i studenci mogą bezpłatnie
+   używać, kopiować i modyfikować kod z tego repozytorium, w dowolnym celu,
+   w tym tworzyć jego forki. Inne rozpowszechnianie kodu lub jego zmienionych
+   wersji wymaga zgody autora.
+
+3. Pozostałe osoby
+   Pozostałe osoby mogą przeglądać kod i używać go, w tym pobierać go
+   i kompilować na własny użytek. Modyfikowanie, rozpowszechnianie oraz
+   jakiekolwiek użycie komercyjne wymaga zgody autora.
+
+4. Wyłączenie odpowiedzialności
+   Kod jest udostępniony w stanie "takim, jaki jest", bez jakichkolwiek
+   gwarancji. Autor nie ponosi odpowiedzialności za szkody, w tym szkody
+   w sprzęcie, mieniu lub na osobach, wynikłe z użycia tego kodu.
+
+5. Oprogramowanie zewnętrzne
+   Niniejsza licencja nie obejmuje oprogramowania zewnętrznego, z którym ten
+   kod jest budowany (np. Arduino core for ESP32, ESP-IDF). Obowiązują je
+   licencje ich autorów.
+
+================================================================================
+ENGLISH
+================================================================================
+
+1. Copyright
+   All copyright in the code and materials in this repository belongs solely
+   to the author. Making the repository public does not transfer these rights
+   to anyone.
+
+2. Permission for the Silesian University of Technology
+   The Silesian University of Technology (Politechnika Śląska) and its staff
+   and students may use, copy and modify the code in this repository free of
+   charge, for any purpose, including forking it. Any other distribution of
+   the code or of modified versions requires the author's
+   permission.
+
+3. Everyone else
+   Everyone else may view and use the code, including downloading and
+   building it for their own use. Modification, distribution and any
+   commercial use require the author's permission.
+
+4. Disclaimer of liability
+   The code is provided "as is", without warranty of any kind. The author is
+   not liable for any damage, including damage to equipment, property or
+   persons, arising from the use of this code.
+
+5. Third-party software
+   This licence does not cover third-party software this code is built with
+   (e.g. Arduino core for ESP32, ESP-IDF). It remains under its authors'
+   licences.
+
+In case of discrepancy, the Polish version prevails.
