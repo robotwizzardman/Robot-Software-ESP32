@@ -278,12 +278,13 @@ constexpr float ANALOG_ANGLE_OFFSET[ANALOG_COUNT] = {
     0.0f, 0.0f
 };
 
-// Safety limits: eye yaw 0-1, eye pitch 2-3, jaw slides 4-5; 6-7 unused.
+// Safety limits, motors as labelled on the cables: 1 left horizontal, 2 left vertical,
+// 3 right horizontal, 4 right vertical, 5 right jaw slide, 6 left jaw slide, 7-8 unused.
 constexpr float AXIS_COMMAND_LIMIT[MOTOR_COUNT] = {
-    25.0f, 25.0f, 30.0f, 30.0f, 25.0f, 25.0f, 0.0f, 0.0f
+    25.0f, 30.0f, 25.0f, 30.0f, 25.0f, 25.0f, 0.0f, 0.0f
 };
 constexpr float AXIS_MAX_SPEED[MOTOR_COUNT] = {        // units / s
-    10.0f, 10.0f, 10.0f, 10.0f, 10.0f, 10.0f, 10.0f, 10.0f
+    15.0f, 10.0f, 15.0f, 10.0f, 15.0f, 15.0f, 10.0f, 10.0f
 };
 constexpr float AXIS_JUMP_FACTOR[MOTOR_COUNT] = {      // command jump: factor x max speed
     3.0f, 3.0f, 3.0f, 3.0f, 3.0f, 3.0f, 3.0f, 3.0f
@@ -314,22 +315,22 @@ constexpr float PI_OUTPUT_MIN_DUTYCYCLE[MOTOR_COUNT] = {
 
 
 static double g_pi_kp[MOTOR_COUNT] = {
-    20.0, 20.0, 20.0, 20.0,
-    20.0, 20.0, 20.0, 20.0
+    30.0, 20.0, 30.0, 20.0,
+    75.0, 75.0, 20.0, 20.0
 };
 
 static double g_pi_ki[MOTOR_COUNT] = {
-    20.0, 20.0, 20.0, 20.0,
-    20.0, 20.0, 20.0, 20.0
+    30.0, 20.0, 30.0, 20.0,
+    75.0, 75.0, 20.0, 20.0
 };
 
 constexpr double HYSTERESIS[MOTOR_COUNT] = {
-    0.1, 0.1, 0.1, 0.1,
-    0.1, 0.1, 0.1, 0.1
+    0.05, 0.1, 0.05, 0.1,
+    0.05, 0.05, 0.1, 0.1
 };
 constexpr double DEAD_ZONE[MOTOR_COUNT] = {
-    600.0, 600.0, 600.0, 600.0,
-    600.0, 600.0, 600.0, 600.0
+    1200.0, 600.0, 1200.0, 600.0,
+    1200.0, 1200.0, 600.0, 600.0
 };
 
 constexpr AxisMode AXIS_MODE[MOTOR_COUNT] = {
@@ -358,9 +359,10 @@ constexpr AxisMode AXIS_MODE[MOTOR_COUNT] = {
 
 #if defined(BOARD_VARIANT_EYE)
 
+// Motors 2 and 4 (vertical): Pimoroni MMME encoder, 6-pole disc -> 12 counts/rev (x4).
 constexpr float ENCODER_COUNTS_PER_MOTOR_REV[MOTOR_COUNT] = {
-    28.0f, 28.0f, 28.0f,
-    28.0f, 28.0f, 28.0f
+    28.0f, 12.0f, 28.0f,
+    12.0f, 28.0f, 28.0f
 };
 
 constexpr float MOTOR_GEAR_RATIO[MOTOR_COUNT] = {
