@@ -281,7 +281,7 @@ constexpr float ANALOG_ANGLE_OFFSET[ANALOG_COUNT] = {
 // Safety limits, motors as labelled on the cables: 1 left horizontal, 2 left vertical,
 // 3 right horizontal, 4 right vertical, 5 right jaw slide, 6 left jaw slide, 7-8 unused.
 constexpr float AXIS_COMMAND_LIMIT[MOTOR_COUNT] = {
-    25.0f, 30.0f, 25.0f, 30.0f, 25.0f, 25.0f, 0.0f, 0.0f
+    25.0f, 60.0f, 25.0f, 60.0f, 25.0f, 25.0f, 0.0f, 0.0f   // 2, 4: +/-60 deg of the ring
 };
 constexpr float AXIS_MAX_SPEED[MOTOR_COUNT] = {        // units / s
     15.0f, 10.0f, 15.0f, 10.0f, 15.0f, 15.0f, 10.0f, 10.0f
@@ -315,21 +315,21 @@ constexpr float PI_OUTPUT_MIN_DUTYCYCLE[MOTOR_COUNT] = {
 
 
 static double g_pi_kp[MOTOR_COUNT] = {
-    30.0, 20.0, 30.0, 20.0,
+    30.0, 30.0, 30.0, 30.0,
     75.0, 75.0, 20.0, 20.0
 };
 
 static double g_pi_ki[MOTOR_COUNT] = {
-    30.0, 20.0, 30.0, 20.0,
+    30.0, 30.0, 30.0, 30.0,
     75.0, 75.0, 20.0, 20.0
 };
 
 constexpr double HYSTERESIS[MOTOR_COUNT] = {
-    0.05, 0.1, 0.05, 0.1,
+    0.05, 0.5, 0.05, 0.5,
     0.05, 0.05, 0.1, 0.1
 };
 constexpr double DEAD_ZONE[MOTOR_COUNT] = {
-    1200.0, 600.0, 1200.0, 600.0,
+    1200.0, 1200.0, 1200.0, 1200.0,
     1200.0, 1200.0, 600.0, 600.0
 };
 
@@ -365,13 +365,16 @@ constexpr float ENCODER_COUNTS_PER_MOTOR_REV[MOTOR_COUNT] = {
     12.0f, 28.0f, 28.0f
 };
 
+// Vertical eye axes (motors 2 and 4): gearbox 118:1, then pinion 12T -> ring 144T (12:1).
+// Units = degrees of the ring. All other motors unchanged.
+constexpr float EYE_V_RATIO = 118.0f * (144.0f / 12.0f) / 360.0f;
 constexpr float MOTOR_GEAR_RATIO[MOTOR_COUNT] = {
-    118.0f / 2.0f,
-    118.0f / 2.0f,
-    118.0f / 2.0f,
-    118.0f / 2.0f,
-    118.0f / 2.0f,
-    118.0f / 2.0f
+    118.0f / 2.0f,   // 1 left horizontal
+    EYE_V_RATIO,     // 2 left vertical
+    118.0f / 2.0f,   // 3 right horizontal
+    EYE_V_RATIO,     // 4 right vertical
+    118.0f / 2.0f,   // 5 right jaw slide
+    118.0f / 2.0f    // 6 left jaw slide
 };
 
 constexpr float SERVO_OFFSET[SERVO_COUNT] = {
