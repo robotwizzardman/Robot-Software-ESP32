@@ -234,22 +234,22 @@ constexpr int motor_direction_array[MOTOR_COUNT] = {
 
 constexpr float PI_OUTPUT_MAX_DUTYCYCLE[MOTOR_COUNT] = {
     4095.0f, 4095.0f, 4095.0f, 4095.0f,
-    4095.0f, 4095.0f, 512.0f, 512.0f
+    4095.0f, 4095.0f, 600.0f, 600.0f
 };
 
 constexpr float PI_OUTPUT_MIN_DUTYCYCLE[MOTOR_COUNT] = {
     -4095.0f, -4095.0f, -4095.0f, -4095.0f,
-    -4095.0f, -4095.0f, -512.0f, -512.0f
+    -4095.0f, -4095.0f, -600.0f, -600.0f
 };
 
 static double g_pi_kp[MOTOR_COUNT] = {
     35.0, 35.0, 35.0, 35.0,
-    35.0, 35.0, 22.50, 22.50
+    35.0, 35.0, 30.0, 30.0
 };
 
 static double g_pi_ki[MOTOR_COUNT] = {
     35.0, 35.0, 35.0, 35.0,
-    35.0, 35.0, 10.0, 10.0
+    35.0, 35.0, 30.0, 30.0
 };
 
 constexpr double HYSTERESIS[MOTOR_COUNT] = {
@@ -258,7 +258,7 @@ constexpr double HYSTERESIS[MOTOR_COUNT] = {
 };
 constexpr double DEAD_ZONE[MOTOR_COUNT] = {
     700.0, 700.0, 700.0, 700.0,
-    700.0, 700.0, 200.0, 200.0
+    700.0, 700.0, 250.0, 250.0
 };
 
 constexpr AxisMode AXIS_MODE[MOTOR_COUNT] = {
@@ -329,7 +329,7 @@ constexpr double HYSTERESIS[MOTOR_COUNT] = {
     0.05, 0.05, 0.1, 0.1
 };
 constexpr double DEAD_ZONE[MOTOR_COUNT] = {
-    1200.0, 1200.0, 1200.0, 1200.0,
+    1200.0, 900.0, 1200.0, 900.0,
     1200.0, 1200.0, 600.0, 600.0
 };
 
